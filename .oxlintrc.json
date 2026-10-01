@@ -1,0 +1,207 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "oxc", "unicorn", "import"],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "warn",
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "@/persist/idb",
+            "message": "Storage goes through the stores in src/persist (saves, replays, maps), not IndexedDB directly (PERSIST-005)."
+          }
+        ]
+      }
+    ]
+  },
+  "ignorePatterns": [
+    "dist",
+    "history",
+    "coverage",
+    "dist-e2e",
+    "dist-server",
+    "test-results",
+    "playwright-report"
+  ],
+  "overrides": [
+    {
+      "files": ["src/sim/**"],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "Date",
+            "message": "src/sim must be deterministic: time comes from world.tick (tech spec \u00a73)."
+          },
+          {
+            "name": "performance",
+            "message": "src/sim must be deterministic: time comes from world.tick (tech spec \u00a73)."
+          },
+          {
+            "name": "setTimeout",
+            "message": "src/sim has no timers: schedule by tick (tech spec \u00a73)."
+          },
+          {
+            "name": "setInterval",
+            "message": "src/sim has no timers: schedule by tick (tech spec \u00a73)."
+          },
+          {
+            "name": "requestAnimationFrame",
+            "message": "src/sim has no timers; the loop lives in src/engine (tech spec \u00a73)."
+          },
+          {
+            "name": "window",
+            "message": "src/sim must not touch the DOM (tech spec \u00a73)."
+          },
+          {
+            "name": "document",
+            "message": "src/sim must not touch the DOM (tech spec \u00a73)."
+          },
+          {
+            "name": "crypto",
+            "message": "src/sim randomness comes only from sim/rng.ts streams (tech spec \u00a73)."
+          }
+        ],
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "Math",
+            "property": "random",
+            "message": "Use the seeded streams in sim/rng.ts (tech spec \u00a73)."
+          },
+          {
+            "object": "Math",
+            "property": "sin",
+            "message": "Engine-dependent result breaks replays: only + \u2212 \u00d7 \u00f7 and sqrt in src/sim (tech spec \u00a73)."
+          },
+          {
+            "object": "Math",
+            "property": "cos",
+            "message": "Engine-dependent result breaks replays: only + \u2212 \u00d7 \u00f7 and sqrt in src/sim (tech spec \u00a73)."
+          },
+          {
+            "object": "Math",
+            "property": "tan",
+            "message": "Engine-dependent result breaks replays: only + \u2212 \u00d7 \u00f7 and sqrt in src/sim (tech spec \u00a73)."
+          },
+          {
+            "object": "Math",
+            "property": "asin",
+            "message": "Engine-dependent result breaks replays: only + \u2212 \u00d7 \u00f7 and sqrt in src/sim (tech spec \u00a73)."
+          },
+          {
+            "object": "Math",
+            "property": "acos",
+            "message": "Engine-dependent result breaks replays: only + \u2212 \u00d7 \u00f7 and sqrt in src/sim (tech spec \u00a73)."
+          },
+          {
+            "object": "Math",
+            "property": "atan",
+            "message": "Engine-dependent result breaks replays: only + \u2212 \u00d7 \u00f7 and sqrt in src/sim (tech spec \u00a73)."
+          },
+          {
+            "object": "Math",
+            "property": "atan2",
+            "message": "Engine-dependent result breaks replays: only + \u2212 \u00d7 \u00f7 and sqrt in src/sim (tech spec \u00a73)."
+          },
+          {
+            "object": "Math",
+            "property": "sinh",
+            "message": "Engine-dependent result breaks replays: only + \u2212 \u00d7 \u00f7 and sqrt in src/sim (tech spec \u00a73)."
+          },
+          {
+            "object": "Math",
+            "property": "cosh",
+            "message": "Engine-dependent result breaks replays: only + \u2212 \u00d7 \u00f7 and sqrt in src/sim (tech spec \u00a73)."
+          },
+          {
+            "object": "Math",
+            "property": "tanh",
+            "message": "Engine-dependent result breaks replays: only + \u2212 \u00d7 \u00f7 and sqrt in src/sim (tech spec \u00a73)."
+          },
+          {
+            "object": "Math",
+            "property": "exp",
+            "message": "Engine-dependent result breaks replays: only + \u2212 \u00d7 \u00f7 and sqrt in src/sim (tech spec \u00a73)."
+          },
+          {
+            "object": "Math",
+            "property": "expm1",
+            "message": "Engine-dependent result breaks replays: only + \u2212 \u00d7 \u00f7 and sqrt in src/sim (tech spec \u00a73)."
+          },
+          {
+            "object": "Math",
+            "property": "log",
+            "message": "Engine-dependent result breaks replays: only + \u2212 \u00d7 \u00f7 and sqrt in src/sim (tech spec \u00a73)."
+          },
+          {
+            "object": "Math",
+            "property": "log1p",
+            "message": "Engine-dependent result breaks replays: only + \u2212 \u00d7 \u00f7 and sqrt in src/sim (tech spec \u00a73)."
+          },
+          {
+            "object": "Math",
+            "property": "log2",
+            "message": "Engine-dependent result breaks replays: only + \u2212 \u00d7 \u00f7 and sqrt in src/sim (tech spec \u00a73)."
+          },
+          {
+            "object": "Math",
+            "property": "log10",
+            "message": "Engine-dependent result breaks replays: only + \u2212 \u00d7 \u00f7 and sqrt in src/sim (tech spec \u00a73)."
+          },
+          {
+            "object": "Math",
+            "property": "pow",
+            "message": "Engine-dependent result breaks replays: multiply instead (tech spec \u00a73)."
+          },
+          {
+            "object": "Math",
+            "property": "cbrt",
+            "message": "Engine-dependent result breaks replays: only + \u2212 \u00d7 \u00f7 and sqrt in src/sim (tech spec \u00a73)."
+          },
+          {
+            "object": "Math",
+            "property": "hypot",
+            "message": "Engine-dependent result breaks replays: use Math.sqrt(x*x + y*y) (tech spec \u00a73)."
+          }
+        ],
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react",
+                "message": "src/sim is pure: no React (tech spec \u00a73)."
+              },
+              {
+                "name": "react-dom",
+                "message": "src/sim is pure: no React (tech spec \u00a73)."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["@/**", "../**", "!@/sim/**", "!@/content/**"],
+                "message": "src/sim may import only ./, @/sim/\u2026 and @/content/\u2026: render, engine, input, ui and screens stay outside (tech spec \u00a73)."
+              },
+              {
+                "group": ["react/*", "react-dom/*"],
+                "message": "src/sim is pure: no React (tech spec \u00a73)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/persist/**", "src/engine/test-hook.ts", "e2e/**", "**/*.test.ts"],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    }
+  ]
+}

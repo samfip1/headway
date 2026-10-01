@@ -1,0 +1,11 @@
+dist
+history
+coverage
+package-lock.json
+*.md
+dist-e2e
+test-results
+playwright-report
+bench-results
+bench-baseline
+dist-server
