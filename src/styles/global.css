@@ -1,0 +1,250 @@
+/* Scan src/ only: with no git repository to ignore by, the default also reads history/ and docs/ (RELEASE-002) */
+@import 'tailwindcss' source('..');
+@import './tokens.css';
+
+/* The themed tokens from tokens.css as utilities (bg-surface-2, text-text-2, border-hairline, shadow-e1…).
+ * `inline` makes each utility read the token directly, so a data-theme change re-themes it. */
+@theme inline {
+  --color-*: initial;
+  --color-land: var(--land);
+  --color-land-grain: var(--land-grain);
+  --color-water: var(--water);
+  --color-shore: var(--shore);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-hairline: var(--hairline);
+  --color-text-1: var(--text-1);
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-strong: var(--accent-strong);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+  --color-info: var(--info);
+  --color-line-1: var(--line-1);
+  --color-line-2: var(--line-2);
+  --color-line-3: var(--line-3);
+  --color-line-4: var(--line-4);
+  --color-line-5: var(--line-5);
+  --color-line-6: var(--line-6);
+  --color-line-7: var(--line-7);
+
+  --shadow-*: initial;
+  --shadow-e1: var(--e1);
+  --shadow-e2: var(--e2);
+  --shadow-e3: var(--e3);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  html {
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background: var(--land);
+    color: var(--text-1);
+  }
+
+  /* Hover and press on anything clickable change over --dur-fast (design spec §6, UI-022), so a chip, a tab or a
+   * list row answers the pointer as a Button does. A component's own transition utility wins over this. Focus
+   * rings are outlines, which aren't listed, so they show at once. */
+  :where(button, a[href], select, summary, label) {
+    transition-property: color, background-color, border-color, box-shadow, scale;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-standard);
+  }
+}
+
+/* Safe-area padding (UI-005) for notches and home bars; index.html sets viewport-fit=cover. */
+@utility p-safe {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@utility px-safe {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* A phone on its side, or any view as short (D-92): what the HUD calls 'landscape'. Panels dock right there. */
+@custom-variant short (@media (orientation: landscape) and (max-height: 499.98px));
+
+/* Reduced motion as the game reads it (design spec §7, the same rule as tokens.css): the in-game setting, or the OS
+ * one unless the game says data-motion="full". Tailwind's motion-reduce only hears the OS (A11Y-005). */
+@custom-variant reduced {
+  :root[data-motion='reduce'] & {
+    @slot;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion='full']) & {
+      @slot;
+    }
+  }
+}
+
+/* Screen changes (UI-005): the browser's cross-fade, on our slow token. Reduced motion skips it in nav.tsx. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--ease-enter);
+}
+
+/* Count bump (UI-009): a number that just changed scales 1.15 → 1. Under reduced motion the 1 ms duration
+ * removes it. */
+@keyframes bump {
+  from {
+    scale: 1.15;
+  }
+}
+
+/* Overlay motion (UI-002): enter and exit keyframes for Dialog and Sheet. Durations come from the --dur-*
+ * tokens at the call site, so reduced motion (1 ms) removes the movement. */
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    scale: 0.98;
+  }
+}
+@keyframes dialog-out {
+  to {
+    opacity: 0;
+    scale: 0.98;
+  }
+}
+@keyframes sheet-in-right {
+  from {
+    translate: 100% 0;
+  }
+}
+@keyframes sheet-out-right {
+  to {
+    translate: 100% 0;
+  }
+}
+@keyframes sheet-in-bottom {
+  from {
+    translate: 0 100%;
+  }
+}
+@keyframes sheet-out-bottom {
+  to {
+    translate: 0 100%;
+  }
+}
+/* Upgrade cards (UI-011) flip in a quarter turn about the upright axis. They fade in with fade-in alongside, so
+ * under reduced motion, where this lasts 1 ms, they only fade. */
+@keyframes card-flip {
+  from {
+    transform: perspective(40rem) rotateY(-70deg);
+  }
+}
+/* The logo ring drawing itself (UI-012): the stroke runs from a full dash offset to none. */
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* A toast (UI-020) drops in from just above where it settles. */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    translate: 0 -0.5rem;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Slider (UI-003): a native range input. --val (0–100 %) comes from the value and splits the track into the
+ * accent fill and the empty part. --thumb is on :root because the input's siblings read it too: the value bubble in
+ * Slider.tsx and the replay timeline's week ruler (D-119). */
+@layer components {
+  :root {
+    --thumb: 1rem;
+  }
+  .slider {
+    --track: 0.25rem;
+    display: block;
+    width: 100%;
+    height: 1.25rem;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    outline-offset: 2px;
+  }
+  .slider:focus-visible {
+    outline: 2px solid var(--accent-strong);
+  }
+  .slider[aria-invalid='true'] {
+    outline: 2px solid var(--danger);
+  }
+  .slider::-webkit-slider-runnable-track {
+    height: var(--track);
+    border-radius: var(--radius-pill);
+    background: linear-gradient(
+      to right,
+      var(--accent) var(--val),
+      color-mix(in srgb, var(--text-3) 45%, transparent) var(--val)
+    );
+  }
+  .slider::-moz-range-track {
+    height: var(--track);
+    border-radius: var(--radius-pill);
+    background: linear-gradient(
+      to right,
+      var(--accent) var(--val),
+      color-mix(in srgb, var(--text-3) 45%, transparent) var(--val)
+    );
+  }
+  .slider::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--thumb);
+    height: var(--thumb);
+    margin-top: calc((var(--track) - var(--thumb)) / 2);
+    border: 2px solid var(--land);
+    border-radius: var(--radius-pill);
+    background: var(--text-1);
+    box-shadow: var(--e1);
+  }
+  .slider::-moz-range-thumb {
+    width: var(--thumb);
+    height: var(--thumb);
+    box-sizing: border-box;
+    border: 2px solid var(--land);
+    border-radius: var(--radius-pill);
+    background: var(--text-1);
+    box-shadow: var(--e1);
+  }
+  @media (pointer: coarse) {
+    :root {
+      --thumb: 1.5rem;
+    }
+    .slider {
+      height: 2.75rem;
+    }
+  }
+}
