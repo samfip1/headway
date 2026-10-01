@@ -1,0 +1,48 @@
+{
+  "name": "headway",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build && node scripts/check-size.ts",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:fuzz": "FUZZ_SEEDS=50 vitest run src/sim/fuzz.test.ts",
+    "e2e": "playwright test",
+    "soak": "SOAK=1 playwright test e2e/soak.spec.ts --project=chrome-desktop",
+    "server": "vite build --ssr server/main.ts --outDir dist-server --emptyOutDir && node dist-server/main.js",
+    "test:load": "LOAD=1 vitest run server/leaderboard.test.ts",
+    "bench": "vitest bench --run --passWithNoTests --reporter=verbose",
+    "lint": "oxlint --deny-warnings && node scripts/check-hex.mjs",
+    "format": "prettier --write .",
+    "coverage": "vitest run --coverage.enabled --coverage.provider=v8 --coverage.reporter=text"
+  },
+  "dependencies": {
+    "@fontsource-variable/overpass": "^5.3.0",
+    "@fontsource/barlow-condensed": "^5.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "oxlint": "^1.96.0",
+    "prettier": "^3.10.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}

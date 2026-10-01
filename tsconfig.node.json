@@ -1,0 +1,23 @@
+{
+  // Node-side TypeScript: build/test config files and the Playwright specs (DOM lib for code run in the page).
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "types": ["node", "vite/client"], // vite/client: server/ reads src modules that use import.meta.env
+    "paths": { "@/*": ["./src/*"] }, // the harness (scripts/bot.ts) pulls in src/sim, which uses it
+
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true
+  },
+  "include": ["vite.config.ts", "playwright.config.ts", "e2e", "scripts/**/*.ts", "server"]
+}

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+dist-e2e/
+dist-server/
+*.sqlite
+coverage/
+test-results/
+playwright-report/
+*.local
+.DS_Store
+coverage/
+bench-results/
+bench-baseline/
