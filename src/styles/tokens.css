@@ -1,0 +1,258 @@
+/*
+ * Design tokens: the only source of design values (design spec §4–7, DESIGN-004).
+ * Dusk is the base layer; Daylight and High Contrast override only what differs. The theme is the
+ * `data-theme` attribute on <html>; reduced motion is `data-motion="reduce"`, or the OS setting unless
+ * `data-motion="full"`. `data-scale="large"` is the Larger UI setting. All three are set by src/persist/settings.ts.
+ * Line colours stay plain hex: scripts/check-palette.ts (DESIGN-005) reads them from this file.
+ */
+
+:root,
+[data-theme='dusk'] {
+  color-scheme: dark;
+
+  /* §4.1 theme colours */
+  --land: #10151f;
+  --land-grain: #141a26;
+  --offmap: #0b0f17;
+  --water: #0a1d2e;
+  --shore: #1d3a55;
+  --surface-1: rgb(20 26 38 / 0.82);
+  --surface-2: #1a2131;
+  --surface-3: #232c3f;
+  --hairline: rgb(255 255 255 / 0.08);
+  --text-1: #eef1f6;
+  --text-2: #a6b0c3;
+  --text-3: #8a95ae; /* 4.5:1 on surface-3 (A11Y-001, D-99) */
+  --accent: #f6b73c;
+  --accent-ink: #1a1405;
+  --accent-strong: var(--accent); /* focus rings and accent text: deeper where the page is light (A11Y-005) */
+  --danger: #ff5d5d;
+  --warning: #ffb547;
+  --success: #3ddc97;
+  --info: #5ab8ff;
+
+  /* §4.2 metro lines: Ember, Tide, Citron, Fern, Orchid, Saffron, Frost. High Contrast keeps these (D-48).
+   * Checked for colour-vision deficiency by scripts/check-palette.ts (DESIGN-005, D-62); rerun it after any change. */
+  --line-1: #e46442;
+  --line-2: #3fa9f5;
+  --line-3: #fff65e;
+  --line-4: #00e4ab;
+  --line-5: #c973b3;
+  --line-6: #f2a516;
+  --line-7: #cfd6e2;
+  /* §8 the map's lines: glow under-stroke alpha (0 also turns off the crowding and edge pulses' glow), and whether
+   * line patterns are always on (CANVAS-006); line width and station outline, world units at zoom 1 (A11Y-002) */
+  --line-glow: 0.14;
+  --line-patterns: 0;
+  --line-width: 7;
+  --station-stroke: 3;
+  /* §4.3 Pulse heat (PULSE-002): its alpha where the ramp reaches --info, and the cap at --danger, so lines stay
+   * legible; and whether it shows before the player switches it on or off (High Contrast: not until they do) */
+  --heat-low: 0.3;
+  --heat-high: 0.45;
+  --heat-shown: 1;
+
+  /* City accents (MAP-003): a city's map tint, named by its config's `accent`. Verrow dusk blue, Port Calla teal,
+   * Seven Fords moss and Highmere violet (MAP-004). */
+  --city-verrow: #6f95c9;
+  --city-port-calla: #2fb5a8;
+  --city-seven-fords: #8bab6a; /* moss (MAP-004) */
+  --city-highmere: #9b87d6; /* violet night */
+
+  /* §8 Commute Tides (TIDES-003): the land's tint at dawn, in a rush and at night, its alpha the most it blends in;
+   * and the glow round a busy district's stations, its alpha the glow's peak. Every line and station stroke keeps
+   * 3:1 on the tinted, glowing land (theme.test.ts). */
+  --tide-dawn: rgb(26 34 54 / 0.35);
+  --tide-rush: rgb(42 34 22 / 0.35);
+  --tide-night: rgb(12 16 32 / 0.35);
+  --tide-glow: rgb(246 183 60 / 0.2);
+
+  /* §5 elevation: a crisp 1px ground edge, plus a short shadow only for things that float (D-53) */
+  --e1: 0 1px 0 rgb(0 0 0 / 0.4);
+  --e2: 0 1px 0 rgb(0 0 0 / 0.4), 0 6px 16px rgb(0 0 0 / 0.3);
+  --e3: 0 1px 0 rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.4);
+}
+
+[data-theme='daylight'] {
+  color-scheme: light;
+
+  --land: #eee9df;
+  --land-grain: #e6e0d3;
+  --offmap: #e2dcd0;
+  --water: #bfd6e3;
+  --shore: #9fbdcf;
+  --surface-1: rgb(255 253 248 / 0.86);
+  --surface-2: #ffffff;
+  --surface-3: #f4f1ea;
+  --hairline: rgb(20 24 32 / 0.1);
+  --text-1: #151a24;
+  --text-2: #4a5263;
+  --text-3: #5f6779; /* 4.5:1 on surface-3 (A11Y-001, D-99) */
+  --accent: #c77800;
+  --accent-ink: #1a1405; /* white was 3.4:1 on the amber (A11Y-001, D-99) */
+  --accent-strong: #8f5600; /* the amber was 2.8:1 as a focus ring on land, 2.9:1 as badge text (A11Y-005) */
+  --danger: #c62828;
+  --warning: #b26a00;
+  --success: #16714b; /* 4.8:1 on its own 15 % tint, as a Badge (DAILY-003); #1b7f55 was 4.1 */
+  --info: #1f6fb2;
+
+  --line-1: #a73207;
+  --line-2: #097fcd;
+  --line-3: #8c835a;
+  --line-4: #27715d;
+  --line-5: #a84e92;
+  --line-6: #cb5d00;
+  --line-7: #444f5d;
+
+  --city-verrow: #3c6ea8;
+  --city-port-calla: #1e7f76;
+  --city-seven-fords: #5b7a3f;
+  --city-highmere: #6a55a8;
+  /* Lighter than the land, so the dark lines keep 3:1; the glow is a warm light, not amber */
+  --tide-dawn: rgb(228 236 246 / 0.35);
+  --tide-rush: rgb(248 230 196 / 0.35);
+  --tide-night: rgb(228 227 236 / 0.35);
+  --tide-glow: rgb(255 244 220 / 0.6);
+
+  /* Same geometry as Dusk, in ink at lower alphas */
+  --e1: 0 1px 0 rgb(20 24 32 / 0.14);
+  --e2: 0 1px 0 rgb(20 24 32 / 0.14), 0 6px 16px rgb(20 24 32 / 0.1);
+  --e3: 0 1px 0 rgb(20 24 32 / 0.14), 0 12px 32px rgb(20 24 32 / 0.14);
+}
+
+[data-theme='contrast'] {
+  --land: #000000;
+  /* No city tint: water and shore keep their full-contrast colours (CANVAS-004) */
+  --city-verrow: rgb(0 0 0 / 0);
+  --city-port-calla: rgb(0 0 0 / 0);
+  --city-seven-fords: rgb(0 0 0 / 0);
+  --city-highmere: rgb(0 0 0 / 0);
+  /* No tide tint or glow (TIDES-003) */
+  --tide-dawn: rgb(0 0 0 / 0);
+  --tide-rush: rgb(0 0 0 / 0);
+  --tide-night: rgb(0 0 0 / 0);
+  --tide-glow: rgb(0 0 0 / 0);
+  /* No glow; every line shows its pattern; heavier lines and station outlines (A11Y-002) */
+  --line-glow: 0;
+  --line-patterns: 1;
+  --line-width: 8;
+  --station-stroke: 4;
+  --heat-shown: 0;
+  --land-grain: #000000;
+  --offmap: #141414;
+  --water: #002b55;
+  --shore: #4da3ff;
+  --surface-1: #0b0b0b;
+  --surface-2: #141414;
+  --surface-3: #1f1f1f;
+  --hairline: #ffffff;
+  --text-1: #ffffff;
+  --text-2: #e0e0e0;
+  --text-3: #bdbdbd;
+  --accent: #ffd400;
+  --accent-ink: #000000;
+  --danger: #ff4040;
+  --warning: #ffd400;
+  --success: #00ff88;
+  --info: #4da3ff;
+}
+
+/* Theme-independent scales. A Tailwind @theme block, so each is both a CSS variable and a utility under the
+ * same name (text-micro, rounded-pill, ease-enter); `static` emits them even when no utility uses them. */
+@theme static {
+  --text-*: initial;
+  --radius-*: initial;
+  --ease-*: initial;
+
+  /* §5 type families (D-53): a condensed sign face for titles; a highway-sign sans with tabular figures for
+   * everything else, including any number that changes while you watch it. */
+  --font-sans: 'Overpass Variable', system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', var(--font-sans);
+
+  /* §5 type scale (rem, so a root font-size change scales the UI) */
+  --text-micro: 0.6875rem; /* 11 / 14, caps */
+  --text-micro--line-height: 0.875rem;
+  --text-micro--letter-spacing: 0.08em;
+  --text-xs: 0.75rem; /* 12 / 16 */
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem; /* 14 / 20 */
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem; /* 16 / 24 */
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.25rem; /* 20 / 28 */
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.5rem; /* 24 / 32 */
+  --text-xl--line-height: 2rem;
+  --text-2xl: 2rem; /* 32 / 40 */
+  --text-2xl--line-height: 2.5rem;
+  --text-3xl: 3rem; /* 48 / 52 */
+  --text-3xl--line-height: 3.25rem;
+  --text-display: 4.5rem; /* 72 / 72, display face */
+  --text-display--line-height: 4.5rem;
+
+  /* §5 radius: sign-panel corners, small and firm (D-53) */
+  --radius-xs: 0.125rem; /* 2 */
+  --radius-sm: 0.25rem; /* 4 */
+  --radius-md: 0.375rem; /* 6 */
+  --radius-lg: 0.5rem; /* 8 */
+  --radius-xl: 0.75rem; /* 12 */
+  --radius-pill: 9999px;
+
+  /* §7 easing */
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* The busy spinner (Spinner.tsx): a lap a second. Stopped under reduced motion. */
+  --animate-spin: spin 1s linear infinite;
+}
+
+/* Durations are used as `duration-(--dur-fast)`; they live outside @theme so the reduced-motion rules below
+ * can override them. */
+:root {
+  --backdrop: rgb(5 8 14 / 0.6); /* §6 dialog backdrop: a plain dim, no blur (D-53) */
+  --pause-filter: blur(4px) saturate(0.7); /* §9E the map behind the pause dialog */
+  /* §7 motion */
+  --dur-instant: 80ms;
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 360ms;
+  --dur-epic: 700ms;
+  --dur-fade: 220ms; /* opacity-only fades; capped, not removed, under reduced motion */
+  --dur-count: 400ms; /* §7 score tick: a number counting up to its new value, eased out */
+  --dur-stagger: 60ms; /* between items that come in one after another (menu, upgrade cards, game-over stats) */
+  /* How long things wait or stay. Not motion, so reduced motion leaves them alone (UI-022). */
+  --delay-tooltip: 400ms; /* §6 */
+  --hold-notice: 2500ms; /* a word that replaces a button's label or explains a refusal: "Copied", "No bridges left" */
+  --hold-toast: 3000ms;
+}
+
+/* §9G Larger UI: type and spacing are in rem, so the root font size scales the whole interface. */
+:root[data-scale='large'] {
+  font-size: 115%;
+}
+
+/* §7 reduced motion: the in-game setting, or the OS one unless the game says data-motion="full" */
+:root[data-motion='reduce'] {
+  --dur-instant: 1ms;
+  --dur-fast: 1ms;
+  --dur-base: 1ms;
+  --dur-slow: 1ms;
+  --dur-epic: 1ms;
+  --dur-fade: 120ms;
+  --dur-count: 1ms;
+  --dur-stagger: 1ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) {
+    --dur-instant: 1ms;
+    --dur-fast: 1ms;
+    --dur-base: 1ms;
+    --dur-slow: 1ms;
+    --dur-epic: 1ms;
+    --dur-fade: 120ms;
+    --dur-count: 1ms;
+    --dur-stagger: 1ms;
+  }
+}
