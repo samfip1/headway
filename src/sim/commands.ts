@@ -16,7 +16,16 @@ import { canSpend, refund, spend } from './inventory';
 import { addStation, standsAt } from './map';
 import { nextPassengerTick } from './passengers';
 import { chooseUpgrade, endRun } from './progression';
-import { addCar, addTrain, anchorTrains, moveTrain, remapTrains, removeCar, removeTrain } from './trains';
+import {
+  addCar,
+  addTrain,
+  anchorTrains,
+  moveTrain,
+  remapTrains,
+  removeCar,
+  removeTrain,
+  setTrainKind,
+} from './trains';
 import type { Command, Id, RejectReason, SimEvent, World } from './types';
 import { lineCrossings } from './validate';
 
@@ -127,6 +136,7 @@ const handlers: { [T in Command['t']]: Handler<T> } = {
   'train.add': addTrain,
   'train.move': moveTrain,
   'train.remove': removeTrain,
+  'train.kind': setTrainKind,
   'car.add': addCar,
   'car.remove': removeCar,
   'interchange.place': placeInterchange,

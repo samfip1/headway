@@ -55,7 +55,12 @@ export function aim(
     return {
       cmd: { t: 'car.add', train: t.id },
       at: trainPos(w, t),
-      why: canSpend(w, 'cars') ? null : 'No carriages left',
+      why:
+        t.kind === 'bullet'
+          ? 'Bullet trains take no carriages'
+          : canSpend(w, 'cars')
+            ? null
+            : 'No carriages left',
     };
   }
   // Onto a line: the train comes in at the stop nearer the pointer

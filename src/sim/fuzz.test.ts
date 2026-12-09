@@ -70,6 +70,7 @@ function validish(r: RngState, w: World): Command {
     () => ({ t: 'train.remove', train }),
     () => ({ t: 'car.add', train }),
     () => ({ t: 'car.remove', train }),
+    () => ({ t: 'train.kind', train, kind: int(r, 0, 1) ? 'bullet' : 'standard' }),
     () => ({ t: 'interchange.place', station: station() }),
   ];
   return pick(r, options)(r);

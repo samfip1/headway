@@ -51,6 +51,9 @@ export const INTERCHANGE_DWELL_FACTOR = 0.5; // [C] interchanges load twice as f
 export const SHUNT_SECONDS = 1; // [T] re-entry delay for a train whose stop was removed
 export const LOCO_CAPACITY = 6; // [C]
 export const CAR_CAPACITY = 6; // [C] each carriage adds this many
+/** Bullet trains (TRAIN-006): a locomotive's seats and no carriages, for this speed. It takes a carriage to run. */
+export const BULLET_CRUISE_SPEED = 150; // [T] per second at 1×
+export const BULLET_ACCEL = 170; // [T] per second², also used for braking
 
 // ── Demand and crowding (§7.8) ──
 // Per-station passenger interval: max(min, base·decay^week) / (difficulty · demandScale), run in tide time (passengers.ts).

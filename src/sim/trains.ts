@@ -2,11 +2,14 @@
 // staying valid through line edits (TRAIN-004, tech spec §7.7). A train's `dist` is its distance along the whole
 // drawn line from stop 0 (or along its detour, while it has one); the stop it heads for is derived.
 import {
+  BULLET_ACCEL,
+  BULLET_CRUISE_SPEED,
   CORRIDOR_OFFSET,
   DT,
   DWELL_BASE,
   DWELL_PER_PASSENGER,
   INTERCHANGE_DWELL_FACTOR,
+  LOCO_CAPACITY,
   NEW_TRAIN_DWELL,
   SHUNT_SECONDS,
   TRAIN_ACCEL,
@@ -14,7 +17,7 @@ import {
 } from '@/content/balance';
 import { boardAt, trainCapacity, unloadAt } from './boarding';
 import { dist2 } from './geometry';
-import { canSpend, refund, spend } from './inventory';
+import { canSpend, carsHeld, refund, spend } from './inventory';
 import { legsFor, type LineGeometry } from './line-geometry';
 import { moveWhere } from './queues';
 import { lineStats } from './stats';
@@ -111,8 +114,31 @@ const trainOf = (w: World, id: Id): Train => w.trains.find((t) => t.id === id)!;
 type Cmd<T extends Command['t']> = Extract<Command, { t: T }>;
 
 export function addCar(w: World, cmd: Cmd<'car.add'>): RejectReason | undefined {
+  const t = trainOf(w, cmd.train);
+  if (t.kind === 'bullet') return 'notAllowed'; // bullets take no carriages
   if (!spend(w, 'cars')) return 'noCar';
-  trainOf(w, cmd.train).cars++;
+  t.cars++;
+  return undefined;
+}
+
+/**
+ * Standard or bullet (TRAIN-006). A bullet runs faster with a locomotive's seats and no carriages, and takes one
+ * carriage to run: one of its own if it has any (the rest go back to the dock), else one from the dock. Turning
+ * standard again hands that carriage back. The riders aboard must fit in a bullet's seats.
+ */
+export function setTrainKind(w: World, cmd: Cmd<'train.kind'>): RejectReason | undefined {
+  const t = trainOf(w, cmd.train);
+  if ((t.kind ?? 'standard') === cmd.kind) return 'notAllowed';
+  if (cmd.kind === 'standard') {
+    delete t.kind;
+    refund(w, 'cars');
+    return undefined;
+  }
+  if (t.riders.length > LOCO_CAPACITY) return 'tooFull';
+  if (t.cars) refund(w, 'cars', t.cars - 1);
+  else if (!spend(w, 'cars')) return 'noCar';
+  t.cars = 0;
+  t.kind = 'bullet';
   return undefined;
 }
 
@@ -185,10 +211,12 @@ function normalise(line: Line, g: LineGeometry, t: Train): void {
  * profile within a tick. Returns the distance covered, or -1 when it arrives this tick (speed is then 0).
  */
 function drive(t: Train, remaining: number): number {
+  const fast = t.kind === 'bullet';
+  const a = fast ? BULLET_ACCEL : TRAIN_ACCEL;
   const v = Math.min(
-    TRAIN_CRUISE_SPEED,
-    t.speed + TRAIN_ACCEL * DT,
-    Math.sqrt(2 * TRAIN_ACCEL * remaining) - TRAIN_ACCEL * DT,
+    fast ? BULLET_CRUISE_SPEED : TRAIN_CRUISE_SPEED,
+    t.speed + a * DT,
+    Math.sqrt(2 * a * remaining) - a * DT,
   );
   const step = ((t.speed + v) / 2) * DT; // exact for constant acceleration
   t.speed = v > 0 && step < remaining ? v : 0;
@@ -234,7 +262,7 @@ function leaveHere(
 function retire(w: World, i: number): void {
   const [t] = w.trains.splice(i, 1);
   refund(w, 'locos');
-  refund(w, 'cars', t!.cars);
+  refund(w, 'cars', carsHeld(t!));
 }
 
 /**

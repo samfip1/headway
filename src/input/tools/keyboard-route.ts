@@ -130,9 +130,9 @@ export function keyboardRouteTool(o: {
       o.commit({ t: 'train.add', line: line.id, near: s.id });
       return o.say(`A train added to ${lineName(line.slot)}.`);
     }
-    // c: the train with the fewest carriages, then the fewest riders
+    // c: the train with the fewest carriages, then the fewest riders (a bullet takes none)
     const train = w()
-      .trains.filter((t) => t.line === line.id)
+      .trains.filter((t) => t.line === line.id && !t.kind)
       .sort((a, b) => a.cars - b.cars || a.riders.length - b.riders.length)[0];
     if (!train) return o.say(`${lineName(line.slot)} has no trains.`);
     if (!inv.cars) return o.say('No carriages left.');

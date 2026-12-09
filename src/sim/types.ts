@@ -46,7 +46,8 @@ export interface Train {
   dir: 1 | -1;
   speed: number;
   dwell: number; // seconds remaining at the station
-  cars: number; // carriages (0..n)
+  cars: number; // carriages (0..n); a bullet has none
+  kind?: 'bullet'; // absent ⇒ standard (TRAIN-006)
   riders: Passenger[];
   prev: Vec; // position before the last tick, for render interpolation only
   // After an edit took its track away (TRAIN-004): the old track to finish along, as flat x,y pairs (`dist` then
@@ -235,6 +236,7 @@ export type Command =
   | { t: 'train.add'; line: Id; near: Id }
   | { t: 'train.move'; train: Id; line: Id; near: Id }
   | { t: 'train.remove'; train: Id }
+  | { t: 'train.kind'; train: Id; kind: 'standard' | 'bullet' } // TRAIN-006
   | { t: 'car.add'; train: Id }
   | { t: 'car.remove'; train: Id }
   | { t: 'interchange.place'; station: Id }

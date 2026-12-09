@@ -38,7 +38,7 @@ export const itemsFor = (skin: CityConfig['crossingSkin']): Item[] => [
     glyph: 'car',
     name: 'Carriages',
     one: 'Carriage',
-    does: `Adds ${CAR_CAPACITY} seats to a train`,
+    does: `Adds ${CAR_CAPACITY} seats to a train, or makes one a bullet train`,
   },
   {
     kind: 'crossings',

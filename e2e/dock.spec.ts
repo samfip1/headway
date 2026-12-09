@@ -48,8 +48,8 @@ test('each item says what it does: a tooltip on focus, and a popover with the co
   await page.keyboard.press('Shift+Tab'); // focus by keyboard,
   await page.keyboard.press('Tab'); // so it is :focus-visible
   await expect(cars).toBeFocused();
-  await expect(page.getByRole('tooltip')).toHaveText('Adds 6 seats to a train');
-  await expect(cars).toHaveAccessibleDescription('Adds 6 seats to a train');
+  await expect(page.getByRole('tooltip')).toHaveText('Adds 6 seats to a train, or makes one a bullet train');
+  await expect(cars).toHaveAccessibleDescription('Adds 6 seats to a train, or makes one a bullet train');
   await scan(page, 'dock tooltip');
   await page.keyboard.press('Enter');
   const panel = page.getByRole('dialog', { name: 'Carriages' });

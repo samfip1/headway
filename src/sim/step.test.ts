@@ -40,6 +40,7 @@ const valid: { [T in Command['t']]: Extract<Command, { t: T }> } = {
   'train.add': { t: 'train.add', line: 3, near: 1 },
   'train.move': { t: 'train.move', train: 4, line: 3, near: 2 },
   'train.remove': { t: 'train.remove', train: 4 },
+  'train.kind': { t: 'train.kind', train: 4, kind: 'bullet' },
   'car.add': { t: 'car.add', train: 4 },
   'car.remove': { t: 'car.remove', train: 4 },
   'interchange.place': { t: 'interchange.place', station: 1 },

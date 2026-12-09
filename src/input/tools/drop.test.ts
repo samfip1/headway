@@ -74,6 +74,12 @@ describe('aim', () => {
     expect(aim(w, { kind: 'interchanges' }, { x: 500, y: 500 }, R)?.why).toBe('No interchanges left');
   });
 
+  test('a carriage onto a bullet train says it takes none', () => {
+    const { w } = setup();
+    w.trains[0]!.kind = 'bullet';
+    expect(aim(w, { kind: 'cars' }, { x: 100, y: 100 }, R)?.why).toBe('Bullet trains take no carriages');
+  });
+
   test('a train goes onto another line, not the one it runs on', () => {
     const { w, c, l1, l2, train } = setup();
     expect(aim(w, { kind: 'train', id: train }, { x: 120, y: 300 }, R)).toEqual({

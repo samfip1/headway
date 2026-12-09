@@ -2,7 +2,7 @@
 // inside as their destination glyphs in --land. The leading car's headlight lights a 40° cone ahead (18 %, fading
 // out ahead), which dims while the train stands at a stop (k 10). Under reduced motion, and in High Contrast, which
 // has no glows, the headlight is a static dot in --text-1 instead. Picking a line in the strip dims the other
-// lines' trains too.
+// lines' trains too. A bullet train (TRAIN-006) is one car with a pointed nose the way it travels.
 //
 // Smooth at any frame rate and speed: the sim keeps where a train was before the last tick (`prev`), and the train
 // is drawn back along its track by the part of that tick's travel that alpha hasn't reached yet. The cars sit
@@ -17,7 +17,7 @@
 //
 // Nothing is allocated per train or car each frame, except the track of a train on a detour (rebuilt each frame,
 // briefly after an edit) and the fading picture a jump leaves. 28 trains of 3 cars, 12 riders each: 0.5 ms a frame.
-import { CHASE_K, CORRIDOR_OFFSET, DT, TRAIN_CRUISE_SPEED } from '@/content/balance';
+import { BULLET_CRUISE_SPEED, CHASE_K, CORRIDOR_OFFSET, DT, TRAIN_CRUISE_SPEED } from '@/content/balance';
 import { legsFor } from '@/sim/line-geometry';
 import { detourGeometry } from '@/sim/trains';
 import type { Id, Line, Vec, World } from '@/sim/types';
@@ -43,8 +43,12 @@ const CONE_LENGTH = 40;
 const CONE_ALPHA = 0.18;
 const DOT_GAP = 3;
 const DOT_R = 2.5;
+/** A bullet's nose: how far its tip reaches past the car, and where along the car it starts to taper. */
+const NOSE_TIP = HALF + 3;
+const NOSE_START = HALF - 10;
+const NOSE_OUTLINE = 1.5;
 /** The furthest a train can go in a tick; anything further between ticks wasn't driving. */
-const STEP_MAX = TRAIN_CRUISE_SPEED * DT + 0.01;
+const STEP_MAX = Math.max(TRAIN_CRUISE_SPEED, BULLET_CRUISE_SPEED) * DT + 0.01;
 const TAU = 2 * Math.PI;
 
 interface Drawn {
@@ -63,6 +67,7 @@ interface Drawn {
   fy: number;
   slot: number;
   line: Id | null;
+  bullet: boolean;
   fade: Channel;
   light: Channel;
   seen: number;
@@ -79,6 +84,7 @@ const blank = (): Drawn => ({
   fy: 0,
   slot: 0,
   line: null,
+  bullet: false,
   fade: new Channel(0, CHASE_K.enter),
   light: new Channel(0, CHASE_K.light),
   seen: 0,
@@ -156,6 +162,7 @@ export const trains: LayerFactory = () => {
       fy: d.fy,
       slot: d.slot,
       line: d.line,
+      bullet: d.bullet,
       fade: Object.assign(new Channel(a, CHASE_K.enter), { target: 0 }),
       light: new Channel(leads ? d.light.value : 0, CHASE_K.light),
     });
@@ -197,6 +204,7 @@ export const trains: LayerFactory = () => {
       let d = drawn.get(t.id);
       if (!d) drawn.set(t.id, (d = blank()));
       d.seen = frame;
+      d.bullet = t.kind === 'bullet';
       const line = lineOf(world, t.line);
       const g = t.detour ? detourGeometry(t.detour) : line && legsFor(world as World, line.id);
       d.fade.target = g ? 1 : 0; // shunting: no track
@@ -343,13 +351,29 @@ export const trains: LayerFactory = () => {
       if (a < 0.01) return;
       const p = d.poses;
       ctx.fillStyle = colours[d.slot]!;
+      ctx.strokeStyle = land;
+      ctx.lineWidth = NOSE_OUTLINE;
       for (let i = 0; i < d.n; i++) {
         ctx.globalAlpha = a * d.carA[i]!;
         if (ctx.globalAlpha < 0.01) continue;
-        place(p[4 * i]!, p[4 * i + 1]!, p[4 * i + 2]!, p[4 * i + 3]!, 1);
+        const ux = p[4 * i + 2]!;
+        const uy = p[4 * i + 3]!;
         ctx.beginPath();
-        ctx.roundRect(-HALF, -CAR_WIDTH / 2, CAR_LENGTH, CAR_WIDTH, CAR_WIDTH / 2);
+        if (d.bullet) {
+          const s = ux * d.fx + uy * d.fy < 0 ? -1 : 1; // nose first
+          place(p[4 * i]!, p[4 * i + 1]!, s * ux, s * uy, 1);
+          const h = CAR_WIDTH / 2;
+          ctx.moveTo(NOSE_TIP, 0);
+          ctx.quadraticCurveTo(HALF - 2, -h, NOSE_START, -h);
+          ctx.arc(-HALF + h, 0, h, -TAU / 4, TAU / 4, true);
+          ctx.lineTo(NOSE_START, h);
+          ctx.quadraticCurveTo(HALF - 2, h, NOSE_TIP, 0);
+        } else {
+          place(p[4 * i]!, p[4 * i + 1]!, ux, uy, 1);
+          ctx.roundRect(-HALF, -CAR_WIDTH / 2, CAR_LENGTH, CAR_WIDTH, CAR_WIDTH / 2);
+        }
         ctx.fill();
+        if (d.bullet) ctx.stroke(); // an outline in --land, so the nose stands off its own line
       }
     };
 

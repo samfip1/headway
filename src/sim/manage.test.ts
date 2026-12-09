@@ -114,3 +114,58 @@ describe('remove and move happen at the next stop, after the riders get off', ()
     expect(inventoryInvariant(w)).toEqual([]);
   });
 });
+
+describe('bullet trains (TRAIN-006)', () => {
+  test('a bullet takes a carriage to run, has no carriages of its own, and hands it back', () => {
+    const w = world();
+    const t = w.trains[0]!;
+    send(w, { t: 'car.add', train: t.id });
+    send(w, { t: 'car.add', train: t.id }); // two of its own, none in the dock
+    expect(send(w, { t: 'train.kind', train: t.id, kind: 'standard' })).toBe('notAllowed'); // already
+    expect(send(w, { t: 'train.kind', train: t.id, kind: 'bullet' })).toBeUndefined();
+    expect([t.kind, t.cars, w.inv.cars, trainCapacity(t)]).toEqual(['bullet', 0, 1, LOCO_CAPACITY]); // one kept
+    expect(send(w, { t: 'car.add', train: t.id })).toBe('notAllowed');
+    const other = w.trains[1]!;
+    send(w, { t: 'car.add', train: other.id }); // the dock is empty again
+    expect(send(w, { t: 'train.kind', train: other.id, kind: 'bullet' })).toBeUndefined(); // its own one
+    expect(send(w, { t: 'train.kind', train: t.id, kind: 'standard' })).toBeUndefined();
+    expect([t.kind, w.inv.cars]).toEqual([undefined, 1]);
+    send(w, { t: 'car.add', train: t.id });
+    send(w, { t: 'car.remove', train: t.id });
+    expect(send(w, { t: 'train.kind', train: t.id, kind: 'bullet' })).toBeUndefined(); // from the dock
+    expect(w.inv.cars).toBe(0);
+    send(w, { t: 'train.kind', train: t.id, kind: 'standard' });
+    expect(send(w, { t: 'train.kind', train: w.trains[0]!.id, kind: 'bullet' })).toBeUndefined();
+  });
+
+  test('refused with no carriage to spare, or more riders than its seats', () => {
+    const w = world();
+    const t = w.trains[0]!;
+    send(w, { t: 'car.add', train: w.trains[1]!.id });
+    send(w, { t: 'car.add', train: w.trains[1]!.id });
+    expect(send(w, { t: 'train.kind', train: t.id, kind: 'bullet' })).toBe('noCar');
+    send(w, { t: 'car.remove', train: w.trains[1]!.id });
+    t.riders = Array.from({ length: LOCO_CAPACITY + 1 }, () => pax('ret'));
+    expect(send(w, { t: 'train.kind', train: t.id, kind: 'bullet' })).toBe('tooFull');
+    expect(t.kind).toBeUndefined();
+  });
+
+  test('it gets there sooner, keeps its kind on another line, and its carriage comes back at the depot', () => {
+    const run = (bullet: boolean) => {
+      const w = world();
+      const t = w.trains[0]!;
+      if (bullet) send(w, { t: 'train.kind', train: t.id, kind: 'bullet' });
+      return [w, t, until(w, () => t.speed === 0 && t.dist > 0, 30 * TICK_HZ).ticks] as const; // at the next stop
+    };
+    const [, , slow] = run(false);
+    const [w, t, fast] = run(true);
+    expect(fast).toBeLessThan(slow * 0.8); // the start's dwell is the same for both
+    send(w, { t: 'train.move', train: t.id, line: w.lines[1]!.id, near: 4 });
+    until(w, () => t.line === w.lines[1]!.id, 30 * TICK_HZ);
+    expect(t.kind).toBe('bullet');
+    send(w, { t: 'train.remove', train: t.id });
+    until(w, () => !w.trains.includes(t), 30 * TICK_HZ);
+    expect([w.inv.locos, w.inv.cars]).toEqual([2, 2]);
+    expect(inventoryInvariant(w)).toEqual([]);
+  });
+});

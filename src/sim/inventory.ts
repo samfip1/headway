@@ -1,6 +1,9 @@
 // The only module that changes world.inv (RES-001). Counts never go negative, and
 // available + in use = owned for every kind. In `rules.unlimited` (Zen) nothing is ever used up.
-import type { ResourceKind, World } from './types';
+import type { ResourceKind, Train, World } from './types';
+
+/** Carriages a train holds from the inventory: its own, and the one a bullet takes to run (TRAIN-006). */
+export const carsHeld = (t: Train): number => t.cars + (t.kind === 'bullet' ? 1 : 0);
 
 export function canSpend(w: World, kind: ResourceKind, n = 1): boolean {
   return w.rules.unlimited || w.inv[kind] >= n;
@@ -30,7 +33,7 @@ export function inventoryInvariant(w: World): string[] {
   const inUse: Record<ResourceKind, number> = {
     lines: w.lines.length,
     locos: w.trains.length,
-    cars: w.trains.reduce((n, t) => n + t.cars, 0),
+    cars: w.trains.reduce((n, t) => n + carsHeld(t), 0),
     crossings: w.lines.reduce((n, l) => n + l.crossings, 0),
     interchanges: w.stations.filter((s) => s.interchange).length,
   };

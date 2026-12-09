@@ -82,6 +82,7 @@ const COMMANDS: { [T in Command['t']]: Record<string, Check> } = {
   'train.add': { line: count, near: count },
   'train.move': { train: count, line: count, near: count },
   'train.remove': { train: count },
+  'train.kind': { train: count, kind: (v) => v === 'standard' || v === 'bullet' },
   'car.add': { train: count },
   'car.remove': { train: count },
   'interchange.place': { station: count },

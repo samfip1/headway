@@ -14,8 +14,9 @@ type Live = {
     line: number;
     dist: number;
     cars: number;
+    kind?: 'bullet';
     riders: unknown[];
-    pending?: { kind: string; line?: number };
+    pending?: { kind: string; line?: number; near?: number };
   }[];
   inv: Record<Stock, number> & { owned: Record<Stock, number> };
   netVersion: number;
@@ -273,6 +274,33 @@ test('a train too full to lose a carriage says so', async ({ page }) => {
   await pop.getByRole('button', { name: 'Take a carriage off' }).click();
   await expect(pop.getByRole('status')).toHaveText('Train is too full to detach a carriage');
   expect((await trainOf(page, id))!.cars).toBe(1);
+});
+
+test('the popover moves a train to another line at its next stop, and makes it a bullet', async ({
+  page,
+}) => {
+  const { C } = await ready(page);
+  const id = await trainBetween(page);
+  const { lines, inv } = await live(page);
+  const at = await onPage(page, [850, 400]);
+  await page.mouse.click(at.x, at.y);
+  const pop = page.locator('[data-train-popover]'); // its name changes with the train
+  await pop.getByRole('button', { name: /^Move to Line 2,/ }).click();
+  await expect(pop.getByRole('status')).toHaveText('Changes to Line 2 at its next stop');
+  expect((await trainOf(page, id))!.pending).toEqual({ kind: 'move', line: lines[1]!.id, near: C });
+
+  await pop.getByRole('radio', { name: 'Bullet' }).check({ force: true });
+  await expect(pop).toHaveAccessibleName(/^Bullet train on Line 1/);
+  await expect(pop.getByRole('button', { name: 'Add a carriage' })).toHaveCount(0);
+  const t = (await trainOf(page, id))!;
+  expect([t.kind, t.cars]).toEqual(['bullet', 0]);
+  expect((await live(page)).inv.cars).toBe(inv.cars - 1);
+
+  await runOn(page);
+  const moved = (await trainOf(page, id))!;
+  expect([moved.line, moved.kind, moved.pending]).toEqual([lines[1]!.id, 'bullet', undefined]);
+  await expect(pop).toHaveAccessibleName(/^Bullet train on Line 2/);
+  await expect(pop.getByRole('button', { name: /^Move to Line 1,/ })).toBeVisible();
 });
 
 test('Back to depot sends the train home at its next stop', async ({ page }) => {
