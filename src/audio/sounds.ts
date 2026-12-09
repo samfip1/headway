@@ -209,7 +209,7 @@ export const VOICES: Record<Sound, Voice> = {
     run(hiss, [bp, env(ctx, t, 0.12, 0.02, 0.25)], p, t, 0.25);
     tone(ctx, p, 'sine', 880, t + 0.2, 0.18, 0.06);
     const last = tone(ctx, p, 'sine', 659, t + 0.29, 0.18, 0.06);
-    last.addEventListener('ended', () => p.disconnect());
+    last.addEventListener('ended', () => p.disconnect(), { once: true });
   },
   // A warm pad swell: two detuned saws through a low-pass that opens and closes; `k` raises it for the pick
   swell(ctx, out, k) {
@@ -228,7 +228,7 @@ export const VOICES: Record<Sound, Voice> = {
       o.frequency.value = hz;
       run(o, [], lp, t, dur);
     }
-    o.addEventListener('ended', () => (lp.disconnect(), g.disconnect()));
+    o.addEventListener('ended', () => (lp.disconnect(), g.disconnect()), { once: true });
   },
   // Descending pad: two detuned saws falling an octave through a closing low-pass
   gameOver(ctx, out) {
@@ -247,6 +247,6 @@ export const VOICES: Record<Sound, Voice> = {
       o.frequency.exponentialRampToValueAtTime(hz / 2, t + dur);
       run(o, [], lp, t, dur);
     }
-    o.addEventListener('ended', () => (lp.disconnect(), g.disconnect())); // both saws stop together
+    o.addEventListener('ended', () => (lp.disconnect(), g.disconnect()), { once: true }); // both saws stop together
   },
 };
