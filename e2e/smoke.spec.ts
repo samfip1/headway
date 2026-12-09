@@ -25,7 +25,7 @@ const nextFrames = (page: Page) =>
 
 test('the app loads with the right title', async ({ page }) => {
   await openMenu(page);
-  await expect(page).toHaveTitle('Linesmith');
+  await expect(page).toHaveTitle('Broken on purpose');
 });
 
 test('menu to game, then the browser back button returns through City Select to the menu', async ({
