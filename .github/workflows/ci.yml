@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '30 21 * * *' # 03:00 IST
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build # typecheck, build, then the bundle budget
+
+  e2e:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      # Google Chrome comes installed on the runner. Screenshot comparisons run locally, against their baselines,
+      # and frame-time budgets only mean something on known hardware, so perf.spec runs nightly instead.
+      - run: npx playwright test --grep-invert "visual\.spec|perf\.spec"
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with: { name: e2e-results, path: test-results/, retention-days: 14 }
+
+  nightly:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions: { contents: read, actions: read }
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PLAYWRIGHT_HTML_OPEN: never
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - run: npm run test:fuzz
+      - name: Benchmarks against the last good night
+        run: |
+          id=$(gh run list -w ci.yml -e schedule -s success -L 1 --json databaseId -q '.[0].databaseId')
+          if [ -n "$id" ] && gh run download "$id" -n bench-results -D bench-baseline; then
+            BENCH_BASELINE=bench-baseline npm run bench
+          else
+            echo "No baseline yet: recording one"
+            npm run bench
+          fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: bench-results, path: bench-results/, retention-days: 30 }
+      - run: npx playwright test e2e/perf.spec.ts --reporter=github,html
+      - run: npm run soak
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: playwright-report, path: playwright-report/, retention-days: 30 }
