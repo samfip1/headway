@@ -43,7 +43,6 @@ const live = (page: Page) =>
     canvases: document.querySelectorAll('canvas').length,
   }));
 
-const tick = () => (window.__hw!.world!() as { tick: number }).tick;
 const mb = (bytes: number) => Math.round(bytes / 10_000) / 100;
 const percent = (from: number, to: number) => Math.round((to / from - 1) * 1000) / 10;
 
@@ -67,7 +66,9 @@ test('an hour of the reference scenario at 4×: the heap grows at most 10 % from
   const samples: { minute: number; heap: Awaited<ReturnType<typeof heap>>; passengers: number }[] = [];
   let at10: Awaited<ReturnType<typeof live>> | undefined;
   for (let minute = 10; minute <= 60; minute += 10) {
-    await page.waitForFunction(`(${tick})() >= ${start + minute * TICKS_PER_MINUTE}`, null, {
+    // A function, not a string: the page's CSP has no 'unsafe-eval' (RELEASE-002)
+    const due = start + minute * TICKS_PER_MINUTE;
+    await page.waitForFunction((due) => (window.__hw!.world!() as { tick: number }).tick >= due, due, {
       timeout: 10 * 60_000,
       polling: 1000,
     });
